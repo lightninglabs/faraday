@@ -223,8 +223,14 @@ func NewPriceSource(cfg *PriceSourceConfig) (*PriceSource, error) {
 			impl: newCoinCapAPI(*cfg.Granularity),
 		}, nil
 
-	// Default to coindesk api.
-	case UnknownPriceBackend, CoinDeskPriceBackend:
+	// Default to daily prices from the bitfinex api. The previous
+	// default, coindesk's v1 bpi api, has been retired.
+	case UnknownPriceBackend:
+		return &PriceSource{
+			impl: newBitfinexAPI(GranularityDay),
+		}, nil
+
+	case CoinDeskPriceBackend:
 		return &PriceSource{
 			impl: &coinDeskAPI{},
 		}, nil

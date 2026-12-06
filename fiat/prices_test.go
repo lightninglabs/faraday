@@ -331,3 +331,16 @@ func TestCoinbaseRawPriceData(t *testing.T) {
 
 	require.EqualValues(t, expected, out)
 }
+
+// TestNewPriceSourceDefault tests that a config without a backend uses daily
+// prices from bitfinex.
+func TestNewPriceSourceDefault(t *testing.T) {
+	source, err := NewPriceSource(&PriceSourceConfig{
+		Backend: UnknownPriceBackend,
+	})
+	require.NoError(t, err)
+
+	impl, ok := source.impl.(*bitfinexAPI)
+	require.True(t, ok)
+	require.Equal(t, GranularityDay, impl.granularity)
+}

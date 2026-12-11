@@ -224,4 +224,4 @@ require (
 	mvdan.cc/unparam v0.0.0-20260823230713-2fa3d841b0c8 // indirect
 )
 
-go 1.27.3
+go 1.27.5

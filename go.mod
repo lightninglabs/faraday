@@ -204,7 +204,7 @@ replace github.com/golang-migrate/migrate/v4 => github.com/lightninglabs/migrate
 // We need to replace frdrpc locally until we have this PR merged.
 replace github.com/lightninglabs/faraday/frdrpc => ./frdrpc
 
-go 1.26.8
+go 1.27.5
 
 // Match the lnd source revision, including its SQL schema and pgx v5 fixes.
 replace github.com/lightningnetwork/lnd/sqldb => github.com/lightningnetwork/lnd/sqldb v1.0.13-0.20260925031608-f2963ce1fd19

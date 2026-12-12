@@ -137,6 +137,11 @@ type LndConfig struct {
 	// TLSCertPath is the path to the tls cert that faraday should use.
 	TLSCertPath string `long:"tlscertpath" description:"Path to TLS cert"`
 
+	// SystemCert specifies whether lnd's TLS certificate should be
+	// verified against the system's certificate trust store instead of a
+	// certificate file.
+	SystemCert bool `long:"systemcert" description:"Verify lnd's TLS certificate against the system's trusted certificate authorities instead of a certificate file, for example when lnd is behind a proxy with a publicly trusted certificate. Cannot be used together with --lnd.tlscertpath."`
+
 	// RequestTimeout is the maximum time to wait for a response from lnd.
 	RequestTimeout time.Duration `long:"requesttimeout" description:"The maximum time to wait for a response from lnd, if not set the default of 30 seconds will be used."`
 }
@@ -231,6 +236,20 @@ func DefaultConfig() Config {
 			MaxEvents: defaultChanEventsMaxEvents,
 			Retention: defaultChanEventsRetention,
 		},
+	}
+}
+
+// lndServicesConfig returns the lndclient config used to connect to lnd when
+// faraday runs standalone.
+func (c *Config) lndServicesConfig() *lndclient.LndServicesConfig {
+	return &lndclient.LndServicesConfig{
+		LndAddress:         c.Lnd.RPCServer,
+		Network:            lndclient.Network(c.Network),
+		CustomMacaroonPath: c.Lnd.MacaroonPath,
+		TLSPath:            c.Lnd.TLSCertPath,
+		SystemCert:         c.Lnd.SystemCert,
+		CheckVersion:       MinLndVersion,
+		RPCTimeout:         c.Lnd.RequestTimeout,
 	}
 }
 
@@ -390,6 +409,13 @@ func ValidateConfig(config *Config) error {
 	config.Lnd.TLSCertPath = lncfg.CleanAndExpandPath(
 		config.Lnd.TLSCertPath,
 	)
+
+	// The system's trust store replaces lnd's certificate file, so only
+	// one of the two can be used.
+	if config.Lnd.SystemCert && config.Lnd.TLSCertPath != "" {
+		return fmt.Errorf("cannot set both --lnd.systemcert and " +
+			"--lnd.tlscertpath")
+	}
 
 	if config.ChanEvents != nil {
 		// The channel event size limit becomes an int32 SQL OFFSET

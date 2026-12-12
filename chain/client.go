@@ -20,9 +20,9 @@ type BitcoinClient interface {
 // BitcoinConfig defines exported config options for the connection to the
 // btcd/bitcoind backend.
 type BitcoinConfig struct {
-	Host         string `long:"host" description:"host:port of the bitcoind/btcd instance address"`
-	User         string `long:"user" description:"bitcoind/btcd user name"`
-	Password     string `long:"password" description:"bitcoind/btcd password"`
+	Host         string `long:"host" description:"host:port of the bitcoind/btcd RPC server. Always include the RPC port, without it the default HTTP(S) port is used. bitcoind's default RPC ports are 8332 (mainnet), 18332 (testnet), 38332 (signet) and 18443 (regtest)"`
+	User         string `long:"user" description:"bitcoind/btcd RPC user name (rpcuser or the user of an rpcauth entry)"`
+	Password     string `long:"password" description:"bitcoind/btcd RPC password (rpcpassword or the password of an rpcauth entry)"`
 	PasswordFile string `long:"passwordfile" description:"path to a file containing the bitcoind/btcd password, as an alternative to --bitcoin.password"`
 	HTTPPostMode bool   `long:"httppostmode" description:"Use HTTP POST mode? bitcoind only supports this mode"`
 	UseTLS       bool   `long:"usetls" description:"Use TLS to connect? bitcoind only supports non-TLS connections"`

@@ -112,3 +112,30 @@ func TestValidateConfigBitcoinPassword(t *testing.T) {
 		})
 	}
 }
+
+// TestHostHasPort tests the detection of a missing port in --bitcoin.host.
+func TestHostHasPort(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		host    string
+		hasPort bool
+	}{
+		{host: "localhost:8332", hasPort: true},
+		{host: "127.0.0.1:18443", hasPort: true},
+		{host: "[::1]:8332", hasPort: true},
+		{host: "bitcoind.example.com:38332", hasPort: true},
+		{host: "localhost", hasPort: false},
+		{host: "bitcoind.example.com", hasPort: false},
+		{host: "127.0.0.1", hasPort: false},
+		{host: "::1", hasPort: false},
+		{host: "localhost:", hasPort: false},
+		{host: "", hasPort: false},
+	}
+
+	for _, test := range tests {
+		require.Equal(
+			t, test.hasPort, hostHasPort(test.host), test.host,
+		)
+	}
+}

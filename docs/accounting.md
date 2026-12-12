@@ -172,7 +172,8 @@ Receipts off chain represent invoices that are paid via the Lightning Network.
 - Amount: The amount in millisatoshis that we were paid, note that this may be
   greater than the original invoice value.
 - TXID: The payment hash of the invoice.
-- Reference: The preimage of the invoice.
+- Reference: The preimage of the invoice. Empty for AMP invoices, which do
+  not have an invoice-level preimage.
 - Note: Optionally set if the invoice had a memo attached, was overpaid, or was
   a keysend.
 
@@ -182,7 +183,8 @@ Circular receipts record instances where we have paid one of our own invoices.
 - Amount: The amount in millisatoshis that we were paid, note that this may be
   greater than the original invoice value.
 - TXID: The payment hash of the invoice.
-- Reference: The preimage of the invoice.
+- Reference: The preimage of the invoice. Empty for AMP invoices, which do
+  not have an invoice-level preimage.
 - Note: Optionally set if the invoice had a memo attached, was overpaid, or was
   a keysend.
 

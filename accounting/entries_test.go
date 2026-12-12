@@ -677,7 +677,12 @@ func TestOnChainEntry(t *testing.T) {
 // TestInvoiceEntry tests creation of entries for regular invoices and circular
 // receipts.
 func TestInvoiceEntry(t *testing.T) {
-	getEntry := func(circular bool) *HarmonyEntry {
+	// An AMP invoice has no invoice-level preimage, even once it is
+	// settled, so lndclient leaves its preimage nil.
+	ampInvoice := invoice
+	ampInvoice.Preimage = nil
+
+	getEntry := func(circular bool, reference string) *HarmonyEntry {
 		note := invoiceNote(
 			invoice.Memo, invoice.Amount, invoice.AmountPaid,
 			invoice.IsKeysend,
@@ -690,7 +695,7 @@ func TestInvoiceEntry(t *testing.T) {
 				mockBTCPrice.Price, invoiceOverpaidAmt,
 			),
 			TxID:      invoiceHash,
-			Reference: invoicePreimage,
+			Reference: reference,
 			Note:      note,
 			Type:      EntryTypeReceipt,
 			OnChain:   false,
@@ -705,17 +710,37 @@ func TestInvoiceEntry(t *testing.T) {
 		return expectedEntry
 	}
 	tests := []struct {
-		name     string
-		circular bool
+		name      string
+		invoice   lndclient.Invoice
+		circular  bool
+		reference string
 	}{
 		{
-			name:     "regular receive",
-			circular: false,
+			name:      "regular receive",
+			invoice:   invoice,
+			circular:  false,
+			reference: invoicePreimage,
 		},
 
 		{
-			name:     "circular",
-			circular: true,
+			name:      "circular",
+			invoice:   invoice,
+			circular:  true,
+			reference: invoicePreimage,
+		},
+
+		{
+			name:      "amp invoice without preimage",
+			invoice:   ampInvoice,
+			circular:  false,
+			reference: "",
+		},
+
+		{
+			name:      "circular amp invoice without preimage",
+			invoice:   ampInvoice,
+			circular:  true,
+			reference: "",
 		},
 	}
 
@@ -726,13 +751,15 @@ func TestInvoiceEntry(t *testing.T) {
 			t.Parallel()
 
 			entry, err := invoiceEntry(
-				invoice, test.circular, testUtils,
+				test.invoice, test.circular, testUtils,
 			)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			expectedEntry := getEntry(test.circular)
+			expectedEntry := getEntry(
+				test.circular, test.reference,
+			)
 			require.Equal(t, expectedEntry, entry)
 		})
 	}

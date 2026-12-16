@@ -2,7 +2,7 @@ package itest
 
 import (
 	"fmt"
-	"io/ioutil"
+	"os"
 
 	"github.com/btcsuite/btcd/rpcclient"
 	"github.com/lightninglabs/faraday/frdrpc"
@@ -61,7 +61,7 @@ func getFaradayClient(address, tlsCertPath,
 // gRPC dial options from it.
 func readMacaroon(macaroonPath string) (grpc.DialOption, error) {
 	// Load the specified macaroon file.
-	macBytes, err := ioutil.ReadFile(macaroonPath)
+	macBytes, err := os.ReadFile(macaroonPath)
 	if err != nil {
 		return nil, fmt.Errorf("unable to read macaroon path : %v", err)
 	}

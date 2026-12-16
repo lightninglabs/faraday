@@ -1,7 +1,7 @@
 package chain
 
 import (
-	"io/ioutil"
+	"io"
 	"os"
 	"sync"
 
@@ -105,7 +105,7 @@ func getBitcoinConn(cfg *BitcoinConfig) (*rpcclient.Client, error) {
 		if err != nil {
 			return nil, err
 		}
-		rpcCert, err = ioutil.ReadAll(certFile)
+		rpcCert, err = io.ReadAll(certFile)
 		if err != nil {
 			return nil, err
 		}

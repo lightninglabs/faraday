@@ -18,8 +18,8 @@ var fiatBackendFlag = cli.StringFlag{
 		"(default), '%v', `%v`, `%v` or `%v`, which allows custom "+
 		"price data to be used. The `%v` option requires the "+
 		"`prices_csv_path` and `custom_price_currency` options to be "+
-		"set", fiat.CoinDeskPriceBackend, fiat.CoinCapPriceBackend,
-		fiat.CoinGeckoPriceBackend, fiat.BitfinexPriceBackend,
+		"set", fiat.BitfinexPriceBackend, fiat.CoinDeskPriceBackend,
+		fiat.CoinCapPriceBackend, fiat.CoinGeckoPriceBackend,
 		fiat.CustomPriceBackend, fiat.CustomPriceBackend),
 }
 

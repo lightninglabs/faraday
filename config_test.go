@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/lightninglabs/lndclient"
 	"github.com/stretchr/testify/require"
 )
 
@@ -109,6 +110,77 @@ func TestValidateConfigBitcoinPassword(t *testing.T) {
 
 			require.NoError(t, err)
 			require.Equal(t, test.expectedPw, cfg.Bitcoin.Password)
+		})
+	}
+}
+
+// TestValidateConfigLndSystemCert tests that --lnd.systemcert is passed on to
+// lndclient and can't be combined with --lnd.tlscertpath.
+func TestValidateConfigLndSystemCert(t *testing.T) {
+	t.Parallel()
+
+	certPath := filepath.Join(t.TempDir(), "tls.cert")
+
+	tests := []struct {
+		name        string
+		setup       func(cfg *Config)
+		expectedErr string
+	}{
+		{
+			name: "system cert",
+			setup: func(cfg *Config) {
+				cfg.Lnd.SystemCert = true
+			},
+		},
+		{
+			name: "tls cert path",
+			setup: func(cfg *Config) {
+				cfg.Lnd.TLSCertPath = certPath
+			},
+		},
+		{
+			name: "system cert and tls cert path",
+			setup: func(cfg *Config) {
+				cfg.Lnd.SystemCert = true
+				cfg.Lnd.TLSCertPath = certPath
+			},
+			expectedErr: "cannot set both --lnd.systemcert and " +
+				"--lnd.tlscertpath",
+		},
+	}
+
+	for _, test := range tests {
+		test := test
+
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
+			cfg := newValidTestConfig(t)
+			cfg.Bitcoin.Password = "password"
+			test.setup(&cfg)
+
+			err := ValidateConfig(&cfg)
+			if test.expectedErr != "" {
+				require.ErrorContains(t, err, test.expectedErr)
+				return
+			}
+			require.NoError(t, err)
+
+			lndCfg := cfg.lndServicesConfig()
+			require.Equal(t, cfg.Lnd.SystemCert, lndCfg.SystemCert)
+			require.Equal(t, cfg.Lnd.TLSCertPath, lndCfg.TLSPath)
+
+			if !cfg.Lnd.SystemCert {
+				return
+			}
+
+			// With the system cert set, lndclient must not need a
+			// certificate file to build the TLS credentials.
+			_, err = lndclient.GetTLSCredentials(
+				lndCfg.TLSData, lndCfg.TLSPath, lndCfg.Insecure,
+				lndCfg.SystemCert,
+			)
+			require.NoError(t, err)
 		})
 	}
 }

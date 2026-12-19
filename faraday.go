@@ -149,14 +149,7 @@ func (f *Faraday) Start() error {
 	// Connect to the full suite of lightning services offered by lnd's
 	// subservers.
 	var err error
-	f.lnd, err = lndclient.NewLndServices(&lndclient.LndServicesConfig{
-		LndAddress:         f.cfg.Lnd.RPCServer,
-		Network:            lndclient.Network(f.cfg.Network),
-		CustomMacaroonPath: f.cfg.Lnd.MacaroonPath,
-		TLSPath:            f.cfg.Lnd.TLSCertPath,
-		CheckVersion:       MinLndVersion,
-		RPCTimeout:         f.cfg.Lnd.RequestTimeout,
-	})
+	f.lnd, err = lndclient.NewLndServices(f.cfg.lndServicesConfig())
 	if err != nil {
 		f.stopped.Store(true)
 		f.started.Store(false)

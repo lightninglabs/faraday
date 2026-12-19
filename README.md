@@ -33,6 +33,10 @@ flags are specified.
 --lnd.rpcserver={host:port of lnd's rpcserver} 
 ```
 
+If lnd's RPC server presents a certificate that is signed by a certificate
+authority your system already trusts (for example when lnd sits behind a TLS
+terminating proxy), use `--lnd.systemcert` instead of `--lnd.tlscertpath`.
+
 By default, faraday runs on mainnet. The `--network` flag can be used to run in
 test environments.
 

@@ -208,6 +208,10 @@ func paymentHtlcDestination(payment lndclient.Payment) (*route.Vertex, error) {
 	// destination of our first htlc to determine whether it's our own node.
 	// We expect the route this htlc took to have at least one hop, and fail
 	// if it does not.
+	if payment.Htlcs[0] == nil || payment.Htlcs[0].Route == nil {
+		return nil, errNoHops
+	}
+
 	hops := payment.Htlcs[0].Route.Hops
 	if len(hops) == 0 {
 		return nil, errNoHops

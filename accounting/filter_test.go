@@ -491,3 +491,16 @@ func TestPaymentRequestDetails(t *testing.T) {
 		})
 	}
 }
+
+// TestPaymentHtlcDestinationNilRoute verifies that an HTLC attempt with a nil
+// Route returns errNoHops instead of panicking with a nil pointer dereference.
+func TestPaymentHtlcDestinationNilRoute(t *testing.T) {
+	payment := lndclient.Payment{
+		Htlcs: []*lnrpc.HTLCAttempt{
+			{Route: nil},
+		},
+	}
+
+	_, err := paymentHtlcDestination(payment)
+	require.ErrorIs(t, err, errNoHops)
+}

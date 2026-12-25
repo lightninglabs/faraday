@@ -5,6 +5,7 @@ import (
 	"crypto/x509"
 	"fmt"
 	"math"
+	"net"
 	"os"
 	"path"
 	"path/filepath"
@@ -149,7 +150,7 @@ type Config struct { //nolint:maligned
 	FaradayDir string `long:"faradaydir" description:"The directory for all of faraday's data. If set, this option overwrites --macaroonpath, --tlscertpath and --tlskeypath."`
 
 	// ChainConn specifies whether to attempt connecting to a bitcoin backend.
-	ChainConn bool `long:"connect_bitcoin" description:"Whether to attempt to connect to a backing bitcoin node. Some endpoints will not be available if this option is not enabled."`
+	ChainConn bool `long:"connect_bitcoin" description:"Whether to attempt to connect to a backing bitcoin node. Some endpoints will not be available if this option is not enabled. The connection is only used when an endpoint needs it, so a wrong --bitcoin.host or wrong credentials only show up as errors from those endpoints, for example closereport or an audit over a period with channel closes."`
 
 	ShowVersion bool `long:"version" description:"Display version information and exit"`
 
@@ -234,6 +235,13 @@ func DefaultConfig() Config {
 	}
 }
 
+// hostHasPort returns true if the given host string includes a port.
+func hostHasPort(host string) bool {
+	_, port, err := net.SplitHostPort(host)
+
+	return err == nil && port != ""
+}
+
 // ValidateConfig sanitizes all file system paths and makes sure no incompatible
 // configuration combinations are used.
 func ValidateConfig(config *Config) error {
@@ -310,6 +318,17 @@ func ValidateConfig(config *Config) error {
 	// that we have a rpc user and password, and that tls path is set if
 	// required.
 	if config.ChainConn {
+		// The connection to the backend is only made once an endpoint
+		// needs it, so warn early about a host without a port, which
+		// makes the rpc client use the default HTTP(S) port instead of
+		// the node's RPC port.
+		if !hostHasPort(config.Bitcoin.Host) {
+			log.Warnf("bitcoin.host %q does not include a port, "+
+				"the default HTTP(S) port will be used instead "+
+				"of the RPC port of the bitcoin node",
+				config.Bitcoin.Host)
+		}
+
 		switch {
 		case config.Bitcoin.Password != "" &&
 			config.Bitcoin.PasswordFile != "":

@@ -97,6 +97,24 @@ and the trailing newline are stripped:
 ```
 `--bitcoin.password` and `--bitcoin.passwordfile` are mutually exclusive.
 
+`--bitcoin.host` must include the RPC port of the node, for bitcoind usually
+`8332` on mainnet, `18332` on testnet, `38332` on signet and `18443` on
+regtest. Without a port, the default HTTP(S) port is used. `--bitcoin.user`
+and `--bitcoin.password` are the node's RPC credentials (`rpcuser` and
+`rpcpassword`, or the user and password of an `rpcauth` entry).
+
+Faraday only talks to the chain backend when an endpoint needs it, so a wrong
+host, port or password does not stop faraday from starting. It shows up later
+as an error (for example `status code: 401` for wrong credentials) from
+`closereport`, or from `audit` over a period that contains channel closes.
+Faraday logs a warning on startup if `--bitcoin.host` has no port. To check the
+settings independently of faraday, call the node's RPC directly, for example:
+```text
+curl --user {rpc user} --data-binary \
+  '{"jsonrpc":"1.0","id":"faraday","method":"getblockcount","params":[]}' \
+  -H 'content-type: text/plain;' http://{host:port of bitcoind}/
+```
+
 #### RPCServer
 Faraday serves requests over grpc by default on `localhost:8465`. This default can be overwritten:
 ```text

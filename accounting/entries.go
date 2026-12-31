@@ -402,10 +402,18 @@ func invoiceEntry(invoice lndclient.Invoice, circularReceipt bool,
 		invoice.IsKeysend,
 	)
 
+	// We use the preimage as our reference. AMP invoices do not have an
+	// invoice-level preimage, even once they are settled, so we leave
+	// the reference empty for them.
+	var reference string
+	if invoice.Preimage != nil {
+		reference = invoice.Preimage.String()
+	}
+
 	return newHarmonyEntry(
 		invoice.SettleDate, int64(invoice.AmountPaid), eventType,
-		invoice.Hash.String(), invoice.Preimage.String(), note,
-		category, false, u.getFiat,
+		invoice.Hash.String(), reference, note, category, false,
+		u.getFiat,
 	)
 }
 
